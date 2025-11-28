@@ -16,3 +16,4 @@ credentials/*.key
 # Ignore master key and other secrets
 /config/credentials.yml.enc
 /config/master.key
+.env*
