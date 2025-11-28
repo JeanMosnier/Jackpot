@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  cryptocurrency: one
+  price: 9.99
+  currency: MyString
+  fetched_at: 2025-11-13 18:20:59
+  initial: false
+
+two:
+  cryptocurrency: two
+  price: 9.99
+  currency: MyString
+  fetched_at: 2025-11-13 18:20:59
+  initial: false

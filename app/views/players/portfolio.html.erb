@@ -1,0 +1,160 @@
+<h1>Portefeuille du Player</h1>
+<%= link_to "Retour au Dashboard", cryptocurrencies_dashboard_path, class: "btn btn-secondary" %>
+<p>Solde : <%= number_to_currency(@player.balance) %></p>
+
+<h2>Positions ouvertes</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Crypto</th>
+      <th>Entry</th>
+      <th>SL</th>
+      <th>TP</th>
+      <th>Montant $</th>
+      <th>Ouvert depuis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @open_positions.each do |pos| %>
+      <tr>
+        <td class="px-4"><%= pos.cryptocurrency&.symbol&.upcase || "—" %></td>
+        <td class="px-4"><%= number_with_precision(pos.entry_price, precision: 8) %></td>
+        <td class="px-4"><%= number_with_precision(pos.stop_loss_price, precision: 8) if pos.stop_loss_price.present? %></td>
+        <td class="px-4"><%= number_with_precision(pos.take_profit_price, precision: 8) if pos.take_profit_price.present? %></td>
+        <td class="px-4"><%= number_with_precision(pos.amount_usd, precision: 2) %></td>
+        <td class="px-4"><%= time_ago_in_words(pos.opened_at) %> ago</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h2>Positions fermées</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Crypto</th>
+      <th>Direction</th>
+      <th>Entry</th>
+      <th>Exit</th>
+      <th>PnL</th>
+      <th>Durée</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @closed_positions.each do |pos| %>
+      <tr>
+        <td class="px-4"><%= pos.cryptocurrency&.symbol&.upcase || "—" %></td>
+
+        <%# --- Direction logic: one-time compute --- %>
+        <% direction_label =
+             if pos.respond_to?(:direction_label)
+               pos.direction_label
+             elsif pos.respond_to?(:short?)
+               pos.short? ? "Short" : "Long"
+             elsif pos.has_attribute?("is_short")
+               pos["is_short"] ? "Short" : "Long"
+             else
+               nil
+             end %>
+
+        <%# fallback boolean for PnL calc %>
+        <% is_short =
+             if pos.respond_to?(:short?)
+               pos.short?
+             elsif pos.has_attribute?("is_short")
+               pos["is_short"]
+             else
+               false
+             end %>
+
+        <td class="px-4">
+          <% if direction_label.present? %>
+            <% if direction_label.start_with?("Short") %>
+              <span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#fdecea;color:#611a15;font-weight:600;">
+                <%= direction_label %>
+              </span>
+            <% else %>
+              <span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#ecfdf5;color:#064e3b;font-weight:600;">
+                <%= direction_label %>
+              </span>
+            <% end %>
+          <% else %>
+            <span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#f3f4f6;color:#111;">
+              unknown
+            </span>
+            <div style="font-size:11px;color:#666;margin-top:4px;">
+              <%= pos.attributes.slice("is_short","entry_price","exit_price").inspect %>
+            </div>
+          <% end %>
+        </td>
+
+        <td class="px-4"><%= number_with_precision(pos.entry_price, precision: 8) %></td>
+        <td class="px-4"><%= number_with_precision(pos.exit_price, precision: 8) %></td>
+
+        <!-- PnL -->
+        <td class="px-4">
+          <%# Prefer persisted realized_pnl_usd, then applied_pnl_for_exit fallback, then raw realized_pnl %>
+          <% pnl_usd =
+               if pos.respond_to?(:realized_pnl_usd) && pos.realized_pnl_usd.present?
+                 pos.realized_pnl_usd.to_d
+               elsif pos.respond_to?(:applied_pnl_for_exit)
+                 begin
+                   pos.applied_pnl_for_exit(pos.exit_price)
+                 rescue
+                   pos.respond_to?(:realized_pnl) ? pos.realized_pnl(pos.exit_price) : 0.to_d
+                 end
+               elsif pos.respond_to?(:realized_pnl)
+                 pos.realized_pnl(pos.exit_price)
+               else
+                 0.to_d
+               end %>
+
+          <%= number_to_currency(pnl_usd, unit: "$", precision: 2) %>
+          <%# optional small badge if capped %>
+          <% if pos.respond_to?(:pnl_was_capped) && pos.pnl_was_capped %>
+            <span style="margin-left:6px;font-size:11px;color:#a16207;">(capped)</span>
+          <% end %>
+        </td>
+
+        <td class="px-4"><%= distance_of_time_in_words(pos.opened_at, pos.closed_at) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<div style="display:flex;gap:12px;margin-bottom:12px;align-items:center;">
+  <div>
+    <strong>PnL total positions fermées (avec encours sur 15 min) :</strong>
+    <span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#f0fdf4;color:#064e3b;font-weight:700;">
+      <%= number_to_currency(@closed_positions_total_pnl || 0, unit: "$", precision: 2) %>
+    </span>
+  </div>
+
+  <div>
+    <strong>PnL total réel :</strong>
+    <span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#eef2ff;color:#0b1220;font-weight:700;">
+      <%= number_to_currency(@closed_positions_total_realized_pnl_usd || 0, unit: "$", precision: 2) %>
+    </span>
+  </div>
+</div>
+<%# Affichage du taux de réussite %>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+  <% if @win_rate.present? %>
+    <% badge_color = @win_rate >= 50 ? "#ecfdf5" : "#fdecea" %>
+    <% text_color  = @win_rate >= 50 ? "#064e3b" : "#611a15" %>
+
+    <div style="display:flex;flex-direction:column;">
+      <div style="font-size:14px;color:#111;font-weight:600;">Taux de réussite</div>
+      <div style="font-size:20px;font-weight:700;">
+        <span style="display:inline-block;padding:6px 10px;border-radius:8px;background:<%= badge_color %>;color:<%= text_color %>;">
+          <%= @win_rate %>%
+        </span>
+        <small style="margin-left:8px;color:#666;font-weight:500;">
+          (<%= @closed_wins %> / <%= @closed_total %>)
+        </small>
+      </div>
+    </div>
+  <% else %>
+    <div style="color:#666;font-size:14px;">Aucune position clôturée pour le moment.</div>
+  <% end %>
+</div>
+

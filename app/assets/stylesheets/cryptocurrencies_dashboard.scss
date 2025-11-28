@@ -1,0 +1,25 @@
+.crypto-dashboard {
+  width: 100%;
+  border-collapse: collapse;
+}
+.crypto-dashboard th, .crypto-dashboard td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+.crypto-dashboard tr:nth-child(even) {
+  background: #f9f9f9;
+}
+.crypto-dashboard tr:hover {
+  background: #f1f1f1;
+}
+.crypto-dashboard tr.positive td {
+  color: #0a8; /* vert */
+}
+.crypto-dashboard tr.negative td {
+  color: #d00; /* rouge */
+}
+.crypto-dashboard th {
+  background: #444;
+  color: white;
+  text-align: left;
+}

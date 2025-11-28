@@ -1,0 +1,18 @@
+# Rails & Ruby
+/.bundle
+/log/*
+/tmp/*
+/.byebug_history
+/db/*.sqlite3
+/public/system
+/node_modules
+/yarn-error.log
+coverage/
+.env
+.env.*.local
+credentials/*.key
+.DS_Store
+
+# Ignore master key and other secrets
+/config/credentials.yml.enc
+/config/master.key
