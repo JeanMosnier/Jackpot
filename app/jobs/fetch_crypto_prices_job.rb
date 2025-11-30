@@ -10,7 +10,7 @@ class FetchCryptoPricesJob < ApplicationJob
   def perform
     counter = JobCounter.find_or_create_by!(name: 'fetch_prices')
     counter.count ||= 0
-    return if counter.count >= 24
+    return if counter.count >= 72
 
     api_key = ENV['COINGECKO_API_KEY']
     raise 'CoinGecko API key not set' unless api_key.present?
@@ -63,7 +63,7 @@ class FetchCryptoPricesJob < ApplicationJob
         new_price = last_two.first.price.to_f
         old_price = last_two.second.price.to_f
         change_pct = ((new_price - old_price) / old_price) * 100.0
-        crypto.update!(last_15m_change_percentage: change_pct)
+        crypto.update!(last_price_change_percentage: change_pct)
       end
     end
 

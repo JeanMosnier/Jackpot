@@ -2,7 +2,7 @@
 class PlayerTradingJob < ApplicationJob
   queue_as :default
 
-  MAX_RUNS = 24
+  MAX_RUNS = 72
   TARGET_TO_OPEN = 4
   POOL_SIZE = 10
 
@@ -22,11 +22,11 @@ class PlayerTradingJob < ApplicationJob
     # IMPORTANT: Ne pas ouvrir de nouvelles positions si on est en final_run
     unless is_final_run
       pool = Cryptocurrency
-        .where("ABS(last_15m_change_percentage) >= ?", 1.5)
-        .order(Arel.sql("ABS(last_15m_change_percentage) DESC"))
+        .where("ABS(last_price_change_percentage) >= ?", 0.5)
+        .order(Arel.sql("ABS(last_price_change_percentage) DESC"))
         .limit(POOL_SIZE)
 
-      Rails.logger.debug("Pool of cryptos considered: #{pool.map { |c| "#{c.cg_id}(#{c.last_15m_change_percentage})" }.join(', ')}")
+      Rails.logger.debug("Pool of cryptos considered: #{pool.map { |c| "#{c.cg_id}(#{c.last_price_change_percentage})" }.join(', ')}")
 
       pool.each do |crypto|
         break if opened >= TARGET_TO_OPEN
@@ -70,7 +70,7 @@ class PlayerTradingJob < ApplicationJob
 
             if position.respond_to?(:set_sl_tp)
               begin
-                position.set_sl_tp(entry_price, crypto.last_15m_change_percentage.to_f)
+                position.set_sl_tp(entry_price, crypto.last_price_change_percentage.to_f)
               rescue => e
                 Rails.logger.warn("set_sl_tp failed for #{crypto.cg_id}: #{e.class} #{e.message}")
               end
@@ -210,11 +210,11 @@ class PlayerTradingJob < ApplicationJob
 
   # Renvoie true si short, false si long (fallback false)
   def compute_is_short(crypto, latest_snapshot = nil)
-    if crypto.last_15m_change_percentage.present?
+    if crypto.last_price_change_percentage?
       begin
-        return crypto.last_15m_change_percentage.to_d < 0
+        return crypto.last_price_change_percentage.to_d < 0
       rescue
-        Rails.logger.warn("Invalid last_15m_change_percentage for #{crypto.cg_id}: #{crypto.last_15m_change_percentage.inspect}")
+        Rails.logger.warn("Invalid last_price_change_percentage for #{crypto.cg_id}: #{crypto.last_price_change_percentage.inspect}")
       end
     end
 

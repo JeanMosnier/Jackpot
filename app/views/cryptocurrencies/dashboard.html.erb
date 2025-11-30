@@ -5,7 +5,7 @@
     <tr>
       <th>Nom</th>
       <th>Symbole</th>
-      <th>Variation 15 min</th>
+      <th>Variation 5 min</th>
       <th>Dernier prix</th>
       <th>Stop Loss</th>
       <th>Take Profit</th>
@@ -13,23 +13,23 @@
   </thead>
   <tbody>
     <% @cryptos.each do |crypto| %>
-      <% pct = crypto.last_15m_change_percentage.to_f %>
+      <% pct = crypto.last_price_change_percentage.to_f %>
       <% snapshot = crypto.last_snapshot %>
       <tr class="<%= pct >= 0 ? 'positive' : 'negative' %>">
         <td><%= crypto.name %></td>
         <td><%= crypto.symbol.upcase %></td>
         <td><%= "#{pct.round(2)} %" %></td>
-        <td><%= snapshot ? sprintf("%.4f", snapshot.price.to_f) : "-" %></td>
+        <td><%= snapshot ? sprintf("%.8f", snapshot.price.to_f) : "-" %></td>
         <td>
           <% if crypto.stop_loss_price %>
-            <%= sprintf("%.4f", crypto.stop_loss_price) %>
+            <%= sprintf("%.8f", crypto.stop_loss_price) %>
           <% else %>
             -
           <% end %>
         </td>
         <td>
           <% if crypto.take_profit_price %>
-            <%= sprintf("%.4f", crypto.take_profit_price) %>
+            <%= sprintf("%.8f", crypto.take_profit_price) %>
           <% else %>
             -
           <% end %>

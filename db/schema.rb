@@ -10,14 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_11_27_204429) do
+ActiveRecord::Schema[7.1].define(version: 2025_11_30_161000) do
   create_table "cryptocurrencies", force: :cascade do |t|
     t.string "cg_id"
     t.string "symbol"
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "last_15m_change_percentage", precision: 8, scale: 4, default: "0.0", null: false
+    t.decimal "last_price_change_percentage", precision: 8, scale: 4, default: "0.0", null: false
   end
 
   create_table "cryptocurrencies_exchanges", force: :cascade do |t|

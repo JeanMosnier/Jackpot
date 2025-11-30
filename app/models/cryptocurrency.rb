@@ -37,9 +37,9 @@ class Cryptocurrency < ApplicationRecord
 
   def stop_loss_price
     snapshot = last_snapshot
-    return nil unless snapshot && last_15m_change_percentage
+    return nil unless snapshot && last_price_change_percentage
 
-    pct = last_15m_change_percentage.to_f
+    pct = last_price_change_percentage.to_f
     price = snapshot.price.to_f
 
     if pct >= 0
@@ -66,9 +66,9 @@ class Cryptocurrency < ApplicationRecord
   # Calcul du take profit selon tes règles
   def take_profit_price
     snapshot = last_snapshot
-    return nil unless snapshot && last_15m_change_percentage
+    return nil unless snapshot && last_price_change_percentage
 
-    pct = last_15m_change_percentage.to_f
+    pct = last_price_change_percentage.to_f
     price = snapshot.price.to_f
 
     if pct >= 0

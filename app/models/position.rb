@@ -24,23 +24,18 @@ class Position < ApplicationRecord
 
     abs_pct = pct.abs
 
-    return if abs_pct < 1.5
+    return if abs_pct < 0.5
+    return if abs_pct >= 3
 
-    if abs_pct >= 4.0
-      sl_delta = 0.03
+    if abs_pct >= 2.0
+      sl_delta = 0.05
       tp_delta = 0.05
-    elsif abs_pct >= 2.0
-      sl_delta = 0.02
+    elsif abs_pct >= 1.0
+      sl_delta = 0.03
       tp_delta = 0.03
     else
-      # 1.5 <= abs_pct < 2.0
-      if pct >= 0
-        sl_delta = 0.015
-        tp_delta = 0.02
-      else
-        sl_delta = 0.01
-        tp_delta = 0.015
-      end
+      sl_delta = 0.015
+      tp_delta = 0.015
     end
 
     if long?
@@ -86,7 +81,7 @@ class Position < ApplicationRecord
       end
     end
 
-    if opened_at <= 1.hour.ago
+    if opened_at <= 20.minutes.ago
       close!(current, reason: :time_expired)
       return :time_expired
     end

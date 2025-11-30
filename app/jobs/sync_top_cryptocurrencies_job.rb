@@ -12,7 +12,7 @@ class SyncTopCryptocurrenciesJob < ApplicationJob
     base_url = 'https://api.coingecko.com/api/v3/coins/markets'
     vs_currency = 'usd'
     order       = 'market_cap_desc'
-    limit       = 300
+    limit       = 500
     per_page    = 250 # maximum selon docs
     pages       = (limit.to_f / per_page).ceil
 

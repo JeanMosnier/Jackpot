@@ -123,7 +123,7 @@
 </table>
 <div style="display:flex;gap:12px;margin-bottom:12px;align-items:center;">
   <div>
-    <strong>PnL total positions fermées (avec encours sur 15 min) :</strong>
+    <strong>PnL total positions fermées (avec encours sur 5 min) :</strong>
     <span style="display:inline-block;padding:4px 8px;border-radius:6px;background:#f0fdf4;color:#064e3b;font-weight:700;">
       <%= number_to_currency(@closed_positions_total_pnl || 0, unit: "$", precision: 2) %>
     </span>
@@ -157,4 +157,3 @@
     <div style="color:#666;font-size:14px;">Aucune position clôturée pour le moment.</div>
   <% end %>
 </div>
-
