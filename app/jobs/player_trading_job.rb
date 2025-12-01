@@ -43,6 +43,19 @@ class PlayerTradingJob < ApplicationJob
 
         Rails.logger.info("Considering open: #{crypto.cg_id} entry=#{entry_price} amount=#{amount_usd} is_short=#{is_short}")
 
+        # --- NOUVEAU CHECK: s'assurer qu'on a bien des SL/TP calculables ---
+        begin
+          sltp = crypto.class.calculate_sl_tp_from(price: entry_price, pct: crypto.last_price_change_percentage.to_f)
+        rescue => e
+          Rails.logger.warn("Failed to calculate SL/TP for #{crypto.cg_id}: #{e.class} #{e.message}")
+          sltp = nil
+        end
+
+        unless sltp && sltp[:stop_loss] && sltp[:take_profit]
+          Rails.logger.info("Skipping open for #{crypto.cg_id}: no SL/TP applicable (pct=#{crypto.last_price_change_percentage.inspect})")
+          next
+        end
+
         begin
           player.with_lock do
             if player.respond_to?(:trading_paused) && player.trading_paused
@@ -76,6 +89,13 @@ class PlayerTradingJob < ApplicationJob
               end
             end
 
+            # Si, pour une raison, set_sl_tp n'a pas rempli les champs (double sécurité),
+            # on refuse d'ouvrir la position.
+            if position.stop_loss_price.blank? || position.take_profit_price.blank?
+              Rails.logger.info("Aborting create: position for #{crypto.cg_id} would be created without SL/TP")
+              next
+            end
+
             begin
               position.save!
             rescue ActiveRecord::RecordNotUnique => e
@@ -99,6 +119,7 @@ class PlayerTradingJob < ApplicationJob
           next
         end
       end
+
 
       Rails.logger.info("Opened #{opened} positions (target #{TARGET_TO_OPEN})")
     else

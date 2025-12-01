@@ -44,19 +44,17 @@ class Cryptocurrency < ApplicationRecord
 
     if pct >= 0
       # évolution positive
-      if pct < 2.0 && pct >= 1.5
-        # entre 1.5% et < 2%
-        price * (1 - 0.02)   # -2%
-      elsif pct >= 2.0
-        price * (1 - 0.03)   # -3%
+      if pct < 1.0 && pct >= 0.5
+        price * (1 - 0.03)
+      elsif pct >= 1.0 && pct < 3.0
+        price * (1 - 0.05)
       else
-        # moins que 1.5%, pas de SL défini ?
         nil
       end
-    elsif pct > -2.0 && pct <= -1.5
+    elsif pct > -1.0 && pct <= -0.5
       # évolution négative
       price * (1 + 0.02)
-    elsif pct <= -2.0
+    elsif pct <= -1.0 && pct > -3.0
       price * (1 + 0.03) # +3%
     else
       nil
@@ -73,20 +71,62 @@ class Cryptocurrency < ApplicationRecord
 
     if pct >= 0
       # évolution positive
-      if pct < 2.0 && pct >= 1.5
-        price * (1 + 0.03)  # +3%
-      elsif pct >= 2.0
-        price * (1 + 0.05)  # +5%
+      if pct < 1.0 && pct >= 0.5
+        price * (1 + 0.03)
+      elsif pct >= 1.0 && pct < 3.0
+        price * (1 + 0.05)
       else
         nil
       end
-    elsif pct > -2.0 && pct <= -1.5
+    elsif pct > -1.0 && pct <= -0.5
       # évolution négative
+      price * (1 - 0.02)
+    elsif pct <= -1.0 && pct > -3.0
       price * (1 - 0.03)
-    elsif pct <= -2.0
-      price * (1 - 0.05) # -5%
     else
       nil
     end
+  end
+
+  # Interface attendue par Position#set_sl_tp
+  # Usage: Cryptocurrency.calculate_sl_tp_from(price: <Numeric>, pct: <Numeric>)
+  # Retourne nil ou { stop_loss: BigDecimal, take_profit: BigDecimal }
+  def self.calculate_sl_tp_from(price:, pct:)
+    return nil if price.nil? || pct.nil?
+
+    pct = pct.to_f
+    price = price.to_f
+    return nil if price.zero?
+
+    stop_loss = nil
+    take_profit = nil
+
+    if pct >= 0
+      # évolution positive
+      if pct < 1.0 && pct >= 0.5
+        stop_loss  = price * (1 - 0.03)
+        take_profit = price * (1 + 0.03)
+      elsif pct >= 1.0 && pct < 3.0
+        stop_loss  = price * (1 - 0.05)
+        take_profit = price * (1 + 0.05)
+      else
+        return nil
+      end
+    elsif pct > -1.0 && pct <= -0.5
+      # évolution négative (modérée)
+      stop_loss  = price * (1 + 0.02)
+      take_profit = price * (1 - 0.02)
+    elsif pct <= -1.0 && pct > -3.0
+      stop_loss  = price * (1 + 0.03)
+      take_profit = price * (1 - 0.03)
+    else
+      return nil
+    end
+
+    # Renvoie en BigDecimal pour précision monétaire
+    {
+      stop_loss: BigDecimal(stop_loss.to_s),
+      take_profit: BigDecimal(take_profit.to_s)
+    }
   end
 end

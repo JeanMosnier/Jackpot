@@ -25,3 +25,19 @@
 #   # Report violations without enforcing the policy.
 #   # config.content_security_policy_report_only = true
 # end
+# config/initializers/content_security_policy.rb
+Rails.application.config.content_security_policy do |policy|
+  # règles par défaut
+  policy.default_src :self, :https
+  # autoriser eval en dev uniquement pour debug
+  if Rails.env.development?
+    policy.script_src :self, :https, :unsafe_eval, :unsafe_inline
+  else
+    policy.script_src :self, :https
+  end
+
+  # autres directives utiles
+  policy.connect_src :self, :https
+  policy.img_src     :self, :https, :data
+  policy.style_src   :self, :https, :unsafe_inline
+end

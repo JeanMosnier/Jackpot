@@ -2,7 +2,9 @@
 
 Rails.application.routes.draw do
   get 'cryptocurrencies/dashboard', to: 'cryptocurrencies#dashboard', as: :cryptocurrencies_dashboard
+  get 'cryptocurrencies/dashboard_table', to: 'cryptocurrencies#dashboard_table', as: :dashboard_table_cryptocurrencies
   get 'portfolio', to: 'players#portfolio', as: :portfolio
+  get 'portfolio/positions', to: 'players#portfolio_positions', as: :portfolio_positions
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

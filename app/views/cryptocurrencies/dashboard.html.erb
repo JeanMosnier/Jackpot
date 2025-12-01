@@ -1,40 +1,14 @@
-<h1>Dashboard Cryptos – <%= @timestamp.strftime("%d %b %Y %H:%M") %></h1>
-<%= link_to "Voir mon portefeuille", portfolio_path, class: "btn btn-primary" %>
-<table class="crypto-dashboard">
-  <thead>
-    <tr>
-      <th>Nom</th>
-      <th>Symbole</th>
-      <th>Variation 5 min</th>
-      <th>Dernier prix</th>
-      <th>Stop Loss</th>
-      <th>Take Profit</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @cryptos.each do |crypto| %>
-      <% pct = crypto.last_price_change_percentage.to_f %>
-      <% snapshot = crypto.last_snapshot %>
-      <tr class="<%= pct >= 0 ? 'positive' : 'negative' %>">
-        <td><%= crypto.name %></td>
-        <td><%= crypto.symbol.upcase %></td>
-        <td><%= "#{pct.round(2)} %" %></td>
-        <td><%= snapshot ? sprintf("%.8f", snapshot.price.to_f) : "-" %></td>
-        <td>
-          <% if crypto.stop_loss_price %>
-            <%= sprintf("%.8f", crypto.stop_loss_price) %>
-          <% else %>
-            -
-          <% end %>
-        </td>
-        <td>
-          <% if crypto.take_profit_price %>
-            <%= sprintf("%.8f", crypto.take_profit_price) %>
-          <% else %>
-            -
-          <% end %>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+
+
+<%#
+  Le contrôleur Stimulus "auto-refresh" est attaché à ce div.
+  Il va chercher le contenu de `url-value` toutes les `interval-value` millisecondes
+  et remplacer le contenu de ce div par le résultat.
+%>
+<div data-controller="auto-refresh"
+     data-auto-refresh-url-value="<%= dashboard_table_cryptocurrencies_path %>"
+     data-auto-refresh-interval-value="15000">
+
+  <%# Contenu initial qui sera rafraîchi %>
+  <%= render partial: "cryptocurrencies/table", locals: { cryptos: @cryptos } %>
+</div>

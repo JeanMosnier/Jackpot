@@ -1,0 +1,44 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="m-0">
+    Dashboard Cryptos –
+    <%= ((@timestamp || Time.current) + 1.hour).strftime("%d %b %Y %H:%M") %>
+  </h1>
+
+  <%= link_to "Voir mon portefeuille", portfolio_path, class: "btn btn-primary" %>
+</div>
+<table class="crypto-dashboard">
+  <thead>
+    <tr>
+      <th>Nom</th>
+      <th>Symbole</th>
+      <th>Variation 5 min</th>
+      <th>Dernier prix</th>
+      <th>Stop Loss</th>
+      <th>Take Profit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% cryptos.each do |crypto| %>
+      <% pct = crypto.last_price_change_percentage.to_f %>
+      <% snapshot = crypto.last_snapshot %>
+      <tr class="<%= pct >= 0 ? 'positive' : 'negative' %>">
+        <td><%= crypto.name %></td>
+        <td><%= crypto.symbol.to_s.upcase %></td>
+        <td><%= number_with_precision(pct, precision: 2) %> %</td>
+        <td>
+          <% if snapshot&.price.present? %>
+            <%= number_with_precision(snapshot.price.to_f, precision: 8) %>
+          <% else %>
+            -
+          <% end %>
+        </td>
+        <td>
+          <%= crypto.stop_loss_price.present? ? number_with_precision(crypto.stop_loss_price, precision: 8) : "-" %>
+        </td>
+        <td>
+          <%= crypto.take_profit_price.present? ? number_with_precision(crypto.take_profit_price, precision: 8) : "-" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
